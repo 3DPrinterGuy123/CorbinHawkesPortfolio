@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corbin Hawkes Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain engineering portfolio; the hardware and the numbers carry it.
+   IDEA: a well-set project report, one section per build, like a design review packet.
+   PICTURE: the real KiCad schematics, large, on white sheets.
+   COLOUR and TYPE: white, black ink, one deep blue for links and labels; Source Sans 3 + Source Code Pro.
+   LAYOUT: name and links, then each project: summary, schematic, problem, design, iterations, results. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--soft:light-dark(#f4f5f7,#1b1e22);--ink:light-dark(#15171a,#e9eaec);--mute:light-dark(#5b6068,#a3a8b0);--line:light-dark(#dcdfe4,#30343a);--acc:light-dark(#1b4fd1,#86a6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}h2{font-size:clamp(30px,4vw,40px);font-weight:700}h3{font-size:19px;font-weight:600;margin:28px 0 8px}
+p{max-width:70ch;margin:0 0 12px}a{color:var(--acc)}
+.mono,code,pre{font-family:"Source Code Pro",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+.slot{border:1.5px dashed var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px;padding:18px;min-height:150px}.slot b{display:block;color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hd{border-bottom:1px solid var(--line)}
+.hd h1{font-size:clamp(38px,6vw,52px);font-weight:700;margin-bottom:8px}
+.hd .sub{font-size:20px;color:var(--mute);margin-bottom:18px}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px}
+.links span{color:var(--mute)}
+.toc{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.toc a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px 16px;flex:1 1 220px}
+.toc a:hover,.toc a:focus-visible{border-color:var(--acc)}
+.toc b{display:block;font-size:18px}.toc small{color:var(--mute);font-size:15px}
+</style>
+<header class="hd band">
+  <div class="wrap">
+    <h1>Corbin Hawkes</h1>
+    <p class="sub">Electrical Engineering, Auburn University, Class of 2029. I design circuit boards, embedded systems and measurement instruments, and I build them myself.</p>
+    <div class="links"><a href="mailto:chawkes56@gmail.com">chawkes56@gmail.com</a></div>
+    <nav class="toc" aria-label="Projects">
+      <a href="#quest"><b>QuEST</b><small>Two-channel coincidence counter on a custom PCB</small></a>
+      <a href="#skylite"><b>SkyLite</b><small>Rocket altimeter PCB · ESP32-C3, barometer, IMU</small></a>
+      <a href="#lacas"><b>LACAS</b><small>LiDAR collision warning · ISEF 2026 finalist</small></a>
+      <a href="#sidewinder"><b>Sidewinder drone</b><small>Plane-launched drone with safety PCB · in progress</small></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.proj{border-bottom:1px solid var(--line)}
+.tag{font-size:14px;color:var(--acc);font-weight:600;margin-bottom:6px;display:block}
+.one{font-size:20px;margin:10px 0 22px;max-width:62ch}
+.sheet{display:block;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;margin:0}
+.sheet img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+.spec{width:100%;border-collapse:collapse;font-size:16px}
+.spec th,.spec td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.spec th{font-weight:600;color:var(--mute);font-size:14px}
+.spec td:first-child{font-weight:600;width:28%}
+.fix{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.fix li{background:var(--soft);border-radius:6px;padding:14px 16px}
+.fix b{display:block;margin-bottom:2px}
+.awards{margin:0;padding-left:20px}.awards li{margin-bottom:4px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="proj band" id="quest">
+  <div class="wrap">
+    <span class="tag">Project 1 · Version 4 built and working · Rev 6.5.1 in design</span>
+    <h2>QuEST: Quantum Entanglement Surveying Technology</h2>
+    <p class="one">QuEST is a two-channel Geiger coincidence counter on a custom ESP32-S3 board. It generates its own tube high voltage, flags simultaneous counts in hardware, and timestamps hits to 12.5 ns. I designed it from scratch, and version 4 is built and running.</p>
+
+    <div class="render" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <figure style="margin:0"><img src="img/quest-v4-board.jpg" alt="Photo of the assembled QuEST version 4 board: ESP32-S3-WROOM-1, two Geiger counter connectors, high-voltage trim pot, coincidence logic with status LEDs, buzzer and USB-C" width="1000" height="1045" style="display:block;width:100%;height:auto;border-radius:6px"></figure>
+      <figure class="dark" style="align-self:center"><img src="img/quest-3d.png" alt="KiCad 3D render of the same board" width="469" height="320"></figure>
+    </div>
+    <figcaption>Left: the assembled version 4 board (June 2026). Right: the same board in KiCad 3D. Visible on the board: the ESP32-S3-WROOM-1, two Geiger tube connectors, the high-voltage section with its trim pot, coincidence logic with status LEDs, the buzzer and USB-C.</figcaption>
+
+    <h3>Architecture</h3>
+    <figure class="sheet"><a href="img/quest-top-level.png"><img src="img/quest-top-level.png" alt="KiCad top-level schematic of QuEST: ESP32-S3 module connected to the high-voltage generator, Geiger, impulse, power, memory, display and button sheets" width="1554" height="897"></a></figure>
+    <figcaption>Top-level KiCad schematic. The ESP32-S3 connects to the sheets for the high-voltage supply, the Geiger tubes, pulse cleanup, power, flash memory, display and buttons. Click any schematic to open it full size.</figcaption>
+
+    <h3>The problem</h3>
+    <p>When a positron from a sodium-22 source annihilates, it releases two 511 keV photons that fly apart in opposite directions. Measuring these photon pairs is the classic tabletop route into experiments on quantum entanglement, but it takes two detectors and a way to tell when both fire at the same instant. George Musser described a home build of this experiment in <i>Scientific American</i> in 2013. Its hardware is no longer available, so I designed my own.</p>
+
+    <h3>My role</h3>
+    <p>I did all of it: the requirements, part selection, multi-sheet schematic capture in KiCad, the BOM for JLCPCB assembly, and the firmware architecture. Dr. Hans Schantz of the Society for Post-Quantum Research (SPQR) mentored me.</p>
+
+    <h3>Version 1: prototype (2025)</h3>
+    <p>Two MightyOhm Geiger counters that I built from kits, a custom logic circuit that compared their outputs to catch simultaneous gamma-ray hits, and a 1 µCi Na-22 check source exempt from licensing. The prototype recorded coincidences about 3 standard deviations above the rate expected from random chance. That result won the awards listed below, and its weak points shaped the next revision.</p>
+
+    <h3>Version 4: first custom PCB (built June 2026)</h3>
+    <p>This version replaced the kits and hand wiring with one board of my own design. It has an onboard high-voltage supply adjustable with a trim pot, connectors for two Geiger tubes, hardware coincidence logic with an LED for each channel, an ESP32-S3 for timestamping and logging, a buzzer, and USB-C for power and data. I assembled it and brought it up myself.</p>
+
+    <h3>Next revision (6.5.1): a portable instrument</h3>
+    <p>Rev 6.5.1 turns version 4 into a standalone instrument. It adds a battery and charger, a display, onboard flash storage and a comparator stage for sharper timing.</p>
+    <div class="scroll">
+    <table class="spec stack">
+      <thead><tr><th>Subsystem</th><th>Design</th></tr></thead>
+      <tbody>
+        <tr><td>High voltage</td><td>300–550 V, adjustable. The ESP32 sends PWM to a MOSFET, which drives an inductor and a two-stage Cockcroft-Walton multiplier. A resistor divider feeds the output back to an ADC pin so the firmware can monitor it.</td></tr>
+        <tr><td>Pulse cleanup</td><td>A resistor divider and clamp diode on each tube, followed by a TLV3202 high-speed dual comparator that turns the rough pulses into clean digital edges.</td></tr>
+        <tr><td>Coincidence</td><td>A 74AHC1G02 gate flags simultaneous counts in hardware. ESP32-S3 MCPWM capture timestamps each channel to 12.5 ns, extended in software to 64 bits so the counter never rolls over.</td></tr>
+        <tr><td>Data</td><td>Events buffer in 512 KB of SRAM, then write to 16 MB of W25Q128 SPI flash.</td></tr>
+        <tr><td>Power</td><td>USB-C input. A BQ24072 charger (890 mA charge current) runs from USB and charges the battery at the same time. A TPS63001 buck-boost converter makes the 3.3 V rail from a 4,500 mAh Li-ion cell. The target is at least 24 hours of continuous running.</td></tr>
+        <tr><td>Interface</td><td>2-inch TFT display, three buttons, a transistor soft-latch power switch on the center button, and a buzzer.</td></tr>
+        <tr><td>Design for test</td><td>Test points on both channels and every power rail, plus a backup UART header in case USB fails.</td></tr>
+        <tr><td>Enclosure</td><td>ABS case to insulate the high-voltage parts.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="grid3" style="margin-top:20px">
+      <figure class="sheet" style="margin:0"><a href="img/quest-high-voltage.png"><img src="img/quest-high-voltage.png" alt="High-voltage generator schematic: MOSFET-driven boost into a two-stage Cockcroft-Walton multiplier with an ADC divider" width="867" height="1070" loading="lazy"></a><figcaption>High-voltage generator, 3.3 V to 550 V</figcaption></figure>
+      <figure class="sheet" style="margin:0"><a href="img/quest-power.png"><img src="img/quest-power.png" alt="Power schematic: BQ24072 charger, TPS63001 buck-boost, USB-C input and battery sense divider" width="1401" height="1210" loading="lazy"></a><figcaption>Power: charger, buck-boost, USB-C</figcaption></figure>
+      <figure class="sheet" style="margin:0"><a href="img/quest-pulse-cleanup.png"><img src="img/quest-pulse-cleanup.png" alt="Pulse cleanup schematic: TLV3202 dual comparator and 74AHC1G02 coincidence gate" width="1771" height="500" loading="lazy"></a><figcaption>Comparator and coincidence gate</figcaption></figure>
+    </div>
+
+    <h3>What went wrong and what I changed</h3>
+    <ul class="fix">
+      <li><b>The coupling capacitor added timing lag.</b>My first pulse circuit copied MightyOhm's capacitor-coupled output, and the capacitor delayed the edges. I replaced it with a resistor divider and a clamp diode.</li>
+      <li><b>Raw Geiger pulses were too messy to timestamp.</b>Each pulse lasts hundreds of microseconds and rides on high voltage. Adding a high-speed comparator stage gives the ESP32 a clean edge to capture.</li>
+      <li><b>The multiplier is good enough for the MVP, not for the final design.</b>The Cockcroft-Walton supply sags under load, recovers slowly after a discharge, and has ripple. The next revision moves to a regulated, isolated flyback converter.</li>
+      <li><b>I chose to leave out short protection.</b>Tube current is about 150 µA, too low for a short protector to make a meaningful difference to shock risk, so I kept it out of scope.</li>
+    </ul>
+
+    <h3>Results and recognition</h3>
+    <div class="grid2">
+      <ul class="awards">
+        <li>1st place, Physics Division, North Alabama Regional Science & Engineering Fair (2025)</li>
+        <li>Three Best Overall Paper awards: US Space & Rocket Center, Von Braun Astronomical Society, Huntsville Electro-Optical Society</li>
+        <li>2nd place overall, Robert Herndon Memorial award</li>
+        <li>$1,500 in prizes; advanced to the Alabama State Science & Engineering Fair (ASEF) in 2025</li>
+        <li>I give university-level lectures on QuEST</li>
+      </ul>
+      <div class="slot"><span><b>Add: version 4 measurements</b>A coincidence run on the new board: count, run time and background rate.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.dark{display:block;background:#0b1a24;border-radius:6px;overflow:hidden;margin:0}
+.dark img{display:block;width:100%;height:auto}
+.render{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+@media(max-width:760px){.render{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="proj band" id="skylite">
+  <div class="wrap">
+    <span class="tag">Project 2 · Rev 1.5 · Layout complete, ordering for fabrication</span>
+    <h2>SkyLite: model rocket altimeter</h2>
+    <p class="one">SkyLite is a small flight computer for model rockets that logs altitude, acceleration and rotation. It runs on a single Li-ion cell, charges over USB-C,, all on one compact board built around an ESP32-C3 module.</p>
+
+    <div class="render">
+      <figure class="dark"><img src="img/skylite-3d.png" alt="3D render of the SkyLite PCB showing the ESP32-C3 module, two buttons, sensors and a 4-pin header" width="794" height="350"></figure>
+      <div>
+        <figure class="dark"><img src="img/skylite-layout.png" alt="KiCad PCB layout of SkyLite with the antenna keep-out on the left" width="542" height="206"></figure>
+        <figcaption>KiCad layout. The keep-out on the left sits under the module's antenna.</figcaption>
+      </div>
+    </div>
+
+    <h3>My role</h3>
+    <p>I did everything: picking the parts, drawing the multi-sheet schematic and laying out the board in KiCad.</p>
+
+    <h3>Design</h3>
+    <div class="scroll">
+    <table class="spec stack">
+      <thead><tr><th>Subsystem</th><th>Design</th></tr></thead>
+      <tbody>
+        <tr><td>Processor</td><td>ESP32-C3-MINI-1 module with Wi-Fi and BLE, programmed over native USB</td></tr>
+        <tr><td>Sensors</td><td>BMP580 barometer for altitude, LSM6DSOX 6-axis IMU, AHT20 temperature and humidity</td></tr>
+        <tr><td>Sensor bus</td><td>All three sensors share one I²C bus with 4.7 kΩ pull-ups. I set the addresses by strapping pins (IMU 0x6A, barometer 0x46, AHT20 fixed at 0x38) so nothing conflicts.</td></tr>
+        <tr><td>Power</td><td>USB-C (5.1 kΩ CC pull-downs) feeds an MCP73831 Li-ion charger. A 3.9 kΩ PROG resistor sets the charge current to about 256 mA. A TPS63000 buck-boost converter holds 3.3 V across the cell's full voltage range, and a 100 k/100 k divider lets the firmware read the battery voltage.</td></tr>
+        <tr><td>Interface</td><td>RGB status LED, plus reset, boot and user buttons</td></tr>
+        <tr><td>Design for test</td><td>Two test points and a UART header for 3.3 V, GND, RX and TX</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <figure class="sheet" style="margin-top:20px"><a href="img/skylite-schematic.png"><img src="img/skylite-schematic.png" alt="SkyLite top-level schematic: ESP32-C3-MINI-1 with IMU, temperature/humidity and barometer on I2C, battery, USB-C, buttons and RGB LED" width="1619" height="714" loading="lazy"></a></figure>
+    <figcaption>Top-level schematic</figcaption>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="slot"><span><b>Add: what changed from rev 1.0 to 1.5</b>The problems you caught in earlier revisions and how you fixed them.</span></div>
+      <div class="slot"><span><b>Add after the boards arrive</b>Bring-up photos and a flight altitude plot.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}
+.flow div{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:16px}
+.flow i{font-style:normal;color:var(--acc);font-weight:700}
+pre{background:var(--soft);border-radius:6px;padding:16px;font-size:14px;line-height:1.5;margin:0}
+.it{width:100%;border-collapse:collapse;font-size:16px}
+.it th,.it td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.it th{font-weight:600;color:var(--mute);font-size:14px}
+.it td:first-child{font-family:"Source Code Pro",monospace;font-size:14px;white-space:nowrap;color:var(--acc)}
+</style>
+<section class="proj band" id="lacas">
+  <div class="wrap">
+    <span class="tag">Project 3 · ISEF 2026 finalist</span>
+    <h2>LACAS: LiDAR-Assisted Collision Avoidance System</h2>
+    <p class="one">LACAS is an inexpensive collision-warning add-on for cars that didn't come with one. An ESP32 reads a drone-grade LiDAR, works out how fast the gap to the car ahead is closing, and warns the driver when it predicts a crash within two seconds.</p>
+
+    <figure class="sheet"><img src="img/lacas-hardware.png" alt="LACAS hardware: schematic, PCBA 3D model and photo of the production unit for the sensor unit (top) and the in-car alert unit (bottom)" width="936" height="478"></figure>
+    <figcaption>Top row: the sensor unit. Bottom row: the in-car alert unit. Left to right: KiCad 9 schematic, 3D model of the assembled board, and the finished unit.</figcaption>
+
+    <h3>The problem</h3>
+    <p>The CDC lists road traffic crashes as the leading cause of death for people aged 5 to 29. New cars come with collision warning, but most cars on the road are older and don't have it, and the aftermarket options are either expensive or not very useful. UART LiDAR modules made for drones now cost a small fraction of what they did a decade ago, which makes a cheap retrofit possible.</p>
+
+    <h3>Two custom boards, $33 per system</h3>
+    <div class="scroll">
+    <table class="spec stack">
+      <thead><tr><th>Unit</th><th>Design</th><th>Parts cost</th></tr></thead>
+      <tbody>
+        <tr><td>Sensor unit</td><td>20 m UART LiDAR and an ESP32-S3-WROOM, running from the car's 12 V supply through a fuse, a terminal block and a 3.3 V LDO</td><td>$23.92</td></tr>
+        <tr><td>Alert unit</td><td>ESP32 module driving a buzzer and warning LEDs through transistor and MOSFET drivers</td><td>$8.99</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note" style="font-size:14px;color:var(--mute);margin-top:8px">Full system parts cost: $32.91 at low quantities.</p>
+
+    <h3>How it works</h3>
+    <div class="flow" aria-label="LACAS signal chain"><div>UART LiDAR</div><i>→</i><div>ESP32: parse frames, µs timestamps</div><i>→</i><div>Velocity + acceleration, smoothed</div><i>→</i><div>Project distance 2 s ahead</div><i>→</i><div>Alert to driver</div></div>
+    <p style="margin-top:12px">The ESP32 reads 9-byte frames at 115,200 baud and computes velocity and acceleration from consecutive distance readings, timed in microseconds. It then predicts the gap two seconds ahead, following the "two-second rule" for following distance. If the gap is closing and the predicted distance reaches zero, it raises a trigger. That trigger goes to a device in the car (a phone, the car itself, or a LACAS board) that gives the driver an audio and visual warning.</p>
+    <pre><code>// Core of the v3 firmware
+float rawVelocity = (distance - lastDistance) / dt;
+filteredVelocity = alpha * rawVelocity + (1 - alpha) * filteredVelocity;
+float rawAccel = (filteredVelocity - lastVelocity) / dt;
+filteredAccel = alpha * rawAccel + (1 - alpha) * filteredAccel;
+
+float t = 2.0;   // two-second rule
+float future_distance = distance + filteredVelocity * t
+                      + 0.5 * filteredAccel * t * t;
+
+trigger = (filteredVelocity &lt; 0) &amp;&amp; (future_distance &lt;= 0);</code></pre>
+
+    <h3>Iterations</h3>
+    <div class="scroll">
+    <table class="it stack">
+      <thead><tr><th>Version</th><th>Change</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>v1</td><td>Fixed threshold: trigger under 3 m when closing faster than 15 cm/s. Integer math, with loop latency measured in microseconds.</td><td>Prove the sensor link and find out how fast the loop runs.</td></tr>
+        <tr><td>v2</td><td>Kinematic projection: distance + v·t + ½a·t² with t = 2 s.</td><td>A fixed threshold ignores closing speed; the projection captures it.</td></tr>
+        <tr><td>v2.1</td><td>Clamp readings to 20 m, using a float literal (<code>2000.0f</code>) to avoid a double-precision mix-up.</td><td>The sensor occasionally reported 65,535 cm, an error value that wrecked the velocity calculation.</td></tr>
+        <tr><td>v2.2</td><td>Trigger only if 3 of the last 5 checks agree.</td><td>Cut false alarms, but added complexity and delay.</td></tr>
+        <tr><td>v3</td><td>Exponential smoothing on velocity and acceleration, with α = 0.1 chosen by testing. Trigger only while the gap is closing.</td><td>Very few false alarms, while still reacting quickly to real changes.</td></tr>
+        <tr><td>v4</td><td>Wireless alert over ESP-NOW to a display inside the car (in progress).</td><td>The sensor sits on the bumper and the warning has to reach the driver.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Results</h3>
+    <ul class="awards" style="margin-bottom:14px">
+      <li>ISEF 2026 finalist (project EBED050, Embedded Systems)</li>
+      <li>Took the design from an idea to a working, production-representative unit, with schematics and firmware ready for manufacturing</li>
+      <li>Ran development tests to minimize latency, and field-tested the full system, including edge cases</li>
+    </ul>
+    <div class="scroll"><table class="spec stack">
+      <thead><tr><th>Measure</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Processing latency</td><td>A few hundred microseconds per reading, after optimizing the C++ firmware for speed (integer math, no delays)</td></tr>
+        <tr><td>Range</td><td>20 m</td></tr>
+        <tr><td>False alarms</td><td>Very few, after adding exponential smoothing (v3)</td></tr>
+        <tr><td>Cost</td><td>$32.91 in parts for the full two-unit system</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<style>
+.dr{position:relative;min-height:clamp(180px,26vw,260px);background:var(--soft);border-radius:6px}
+.dr svg{position:absolute;inset:0;width:100%;height:100%}
+.dr text{font-family:"Source Code Pro",monospace;fill:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.steps div{border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
+.steps b{display:block;color:var(--acc);font-size:14px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="proj band" id="sidewinder">
+  <div class="wrap">
+    <span class="tag">Project 4 · In progress</span>
+    <h2>Sidewinder drone</h2>
+    <p class="one">This is a small drone shaped like a Sidewinder missile. An RC plane drops it, and then it flies under its own control. One motor is hidden inside the body, and an ESP32-S3 runs the electronics. I'm designing a custom safety PCB that recovers the drone automatically if the launch fails.</p>
+    <div class="dr" aria-label="Concept layout of the drone">
+      <svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet" role="img">
+        <g stroke="var(--ink)" stroke-width="1.5" fill="var(--bg)">
+          <path d="M60 120 L130 120 L92 76 L60 76 Z"/><path d="M60 160 L130 160 L92 204 L60 204 Z"/>
+          <path d="M462 120 L500 120 L486 94 Z"/><path d="M462 160 L500 160 L486 186 Z"/>
+          <rect x="60" y="120" width="460" height="40"/><path d="M520 120 C570 120 608 134 620 140 C608 146 570 160 520 160 Z"/>
+        </g>
+        <g stroke="var(--ink)" stroke-dasharray="4 3" fill="none"><rect x="120" y="126" width="80" height="28"/><rect x="262" y="126" width="70" height="28"/><rect x="404" y="126" width="52" height="28"/></g>
+        <rect x="340" y="126" width="56" height="28" fill="var(--acc)"/>
+        <g stroke="var(--mute)"><path d="M160 154 L160 232"/><path d="M297 126 L297 54"/><path d="M430 126 L430 54"/><path d="M368 154 L368 232"/></g>
+        <g font-size="13" text-anchor="middle"><text x="160" y="250">Motor, inside body</text><text x="297" y="46">ESP32-S3</text><text x="436" y="46">Parachute bay</text><text x="368" y="250">Safety PCB</text></g>
+      </svg>
+    </div>
+    <h3>Safety PCB logic</h3>
+    <div class="steps">
+      <div><b>1</b>Detect release from the carrier plane</div>
+      <div><b>2</b>Start a 10-second timer</div>
+      <div><b>3</b>Read altitude when it ends</div>
+      <div><b>4 · below 50 ft</b>Cut motor power</div>
+      <div><b>5</b>Deploy the parachute</div>
+    </div>
+    <p style="margin-top:12px">I'm building it in two phases: phase 1 gets the drone flying for about $220, and phase 2 adds the remaining parts by the end of May.</p>
+    <div class="grid2" style="margin-top:14px">
+      <div class="slot"><span><b>Add: safety PCB schematic</b>From KiCad, once it's drawn</span></div>
+      <div class="slot"><span><b>Add: build photos</b>Airframe and electronics bay</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+.sk h3{margin:0 0 6px;font-size:17px}.sk p{font-size:16px;color:var(--mute);margin:0}
+@media(max-width:760px){.sk{grid-template-columns:minmax(0,1fr)}}
+.ft{background:var(--soft)}
+</style>
+<section class="band" id="skills">
+  <div class="wrap">
+    <h2>Skills</h2>
+    <div class="sk">
+      <div><h3>Hardware design</h3><p>KiCad, including multi-sheet hierarchical schematics and PCB layout; BOMs for JLCPCB assembly; I²C sensor buses; Li-ion charging and buck-boost power; high-voltage generation; comparator pulse conditioning; design for test.</p></div>
+      <div><h3>Embedded</h3><p>ESP32, ESP32-S3 and ESP32-C3; Arduino C++; UART, SPI and USB; MCPWM input capture and timing; ESP-NOW wireless; real-time filtering and control logic.</p></div>
+      <div><h3>Engineering practice</h3><p>Writing requirements and scope documents, technical white papers, iterating on designs from test results, and presenting work to university audiences.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="ft band" id="contact">
+  <div class="wrap">
+    <h2 style="margin-bottom:10px">Contact</h2>
+    <p>Corbin Hawkes · Auburn, AL, and Huntsville, AL in the summer</p>
+    <p><a href="mailto:chawkes56@gmail.com">chawkes56@gmail.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
